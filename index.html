@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>White Knuckle Étude / Choke Point Interlude</title>
+<meta name="description" content="A single-track listening page for an audio piece titled White Knuckle Étude / Choke Point Interlude, with a short composer's note. Visitors press play, scrub through the three-minute track and see elapsed time. The page shows a still metronome drawing on a deep ink ground with a warm brass accent, like a minimal record sleeve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, tender, one object on one screen
+   IDEA: a record sleeve for a single track
+   PICTURE: a metronome whose arm has come to rest
+   COLOUR and TYPE: deep ink ground, bone text, brass accent; Fraunces + Inter
+   LAYOUT: centred sleeve, picture above title, player below */
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#14161c);--ink:light-dark(#1b1d23,#ece6da);--mute:light-dark(#6b665e,#9a958b);--brass:light-dark(#a8741f,#d9a441);--line:light-dark(#d6cebf,#2a2d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:32px max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sleeve{width:min(440px,100%);text-align:center}
+.art{width:min(260px,70%);margin:0 auto 28px;display:block}
+h1{font:500 clamp(32px,7vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.len{color:var(--mute);font-size:14px;margin:0 0 20px}
+.sub{display:block;font-size:.6em;color:var(--mute);margin-top:6px}
+.note{font-size:16px;line-height:1.6;text-align:left;margin:0 0 32px;color:var(--ink)}
+.player{display:flex;align-items:center;gap:16px}
+.play{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--brass);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+.play:focus-visible,.bar:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.play svg{width:20px;height:20px}
+.track{flex:1;display:grid;gap:6px}
+.bar{width:100%;accent-color:var(--brass);height:44px;margin:0;cursor:pointer}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#arm{transform-origin:100px 168px;transition:transform 1.2s ease}
+.playing #arm{animation:sway 1.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+</style>
+<main class="sleeve" id="sleeve">
+  <svg class="art" viewBox="0 0 200 220" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--brass)" stop-opacity=".95"/><stop offset="1" stop-color="var(--brass)" stop-opacity=".6"/></linearGradient></defs>
+    <ellipse cx="100" cy="206" rx="70" ry="6" fill="var(--line)"/>
+    <path d="M62 200 L84 24 Q100 14 116 24 L138 200 Z" fill="url(#g)"/>
+    <path d="M100 18 L116 24 L138 200 L100 200 Z" fill="var(--ink)" opacity=".12"/>
+    <rect x="74" y="150" width="52" height="40" rx="3" fill="var(--bg)" opacity=".85"/>
+    <g id="arm"><line x1="100" y1="168" x2="100" y2="40" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><rect x="93" y="78" width="14" height="12" rx="2" fill="var(--ink)"/></g>
+    <circle cx="100" cy="168" r="4" fill="var(--ink)"/>
+  </svg>
+  <h1>White Knuckle Étude <span class="sub">/ Choke Point Interlude</span></h1>
+  <p class="len">Audio · 2:59</p>
+  <p class="note">Performance anxiety has followed me for most of my life. To write this piece, I stopped working around it and walked straight into it, placing myself in simulated testing and athletic environments built to recreate that pressure, and staying there long enough to pay attention. From what I felt in those moments, I composed a sonic environment: an attempt to make the sound of that pressure audible to someone standing outside it.</p>
+  <div class="player">
+    <button class="play" id="play" aria-label="Play">
+      <svg viewBox="0 0 20 20" id="icon"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg>
+    </button>
+    <div class="track">
+      <input class="bar" id="bar" type="range" min="0" max="179" step="0.1" value="0" aria-label="Seek">
+      <div class="times"><span id="cur">0:00</span><span id="dur">2:59</span></div>
+    </div>
+  </div>
+  <audio id="a" src="f4152f2b-After_the_Metronome.mp3" preload="metadata"></audio>
+</main>
+<script>
+{
+const a=document.getElementById('a'),b=document.getElementById('play'),bar=document.getElementById('bar'),cur=document.getElementById('cur'),dur=document.getElementById('dur'),icon=document.getElementById('icon'),sl=document.getElementById('sleeve');
+const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const PLAY='<path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/>',PAUSE='<rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/>';
+const sync=()=>{const p=!a.paused;icon.innerHTML=p?PAUSE:PLAY;b.setAttribute('aria-label',p?'Pause':'Play');sl.classList.toggle('playing',p)};
+b.addEventListener('click',()=>{if(a.paused){a.play().catch(()=>{})}else a.pause()});
+a.addEventListener('play',sync);a.addEventListener('pause',sync);a.addEventListener('ended',sync);
+a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){bar.max=a.duration;dur.textContent=fmt(a.duration)}});
+a.addEventListener('timeupdate',()=>{bar.value=a.currentTime;cur.textContent=fmt(a.currentTime)});
+bar.addEventListener('input',()=>{a.currentTime=+bar.value;cur.textContent=fmt(bar.value)});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();b.click()}});
+}
+</script>
+</body>
+</html>
